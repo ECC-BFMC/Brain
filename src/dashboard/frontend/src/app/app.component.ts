@@ -55,9 +55,14 @@ export class AppComponent implements OnDestroy {
   // >>> md5_hash = hashlib.md5(input.encode()).hexdigest()
   // >>> print(md5_hash)
   // example for "123" -> 202cb962ac59075b964b07152d234b70
-  correctPassword = ''; // md5 hash of the password
+  correctPassword = ''; // md5 hash of the password, loaded from assets/dashboard-password.json
+    
+  passwordLoaded = false; // NEW: true after we tried to read assets/dashboard-password.json
 
   enteredPassword = ''; // User input password
+
+
+
   isAuthenticated = false; // Controls whether the content is displayed or not
   showAlert: boolean = false;
   title: string = 'dashboard';
@@ -93,6 +98,17 @@ export class AppComponent implements OnDestroy {
   ngOnInit() {
     //To enable all the NUCLEO futures uncomment this fc:
     //this.startNUCLEOFunctions()
+
+    fetch('assets/dashboard-password.json', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(cfg => {
+        if (cfg && typeof cfg.md5 === 'string') {
+          this.correctPassword = cfg.md5.trim();
+        }
+      })
+      .catch(() => {})
+      .finally(() => { this.passwordLoaded = true; });
+
 
     this.sessionAccessSubscription = this.webSocketService.receiveSessionAccess().subscribe(
       (message) => {
@@ -173,6 +189,9 @@ export class AppComponent implements OnDestroy {
   }
 
   submitPassword() {
+
+    if (!this.passwordLoaded) { return; }
+
     if (this.correctPassword === '' && this.enteredPassword === this.correctPassword) {
       this.showAlert = true;
       this.webSocketService.sendMessageToFlask(`{"Name": "SessionAccess"}`);
