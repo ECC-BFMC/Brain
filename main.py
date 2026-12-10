@@ -66,6 +66,7 @@ from src.utils.messages.allMessages import StateChange
 from src.statemachine.stateMachine import StateMachine
 from src.statemachine.systemMode import SystemMode
 from src.utils.logConfig import get_logger
+from src.analytics.DataLogger.processDataLogger import processDataLogger
 
 # ------ New component imports starts here ------#
 
@@ -176,7 +177,10 @@ if __name__ == "__main__":
     allEvents.extend([camera_ready, traffic_com_ready, serial_handler_ready, dashboard_ready])
 
     # ------ New component initialize starts here ------#
-
+    dataLogger_ready = Event()
+    processDataLogger = processDataLogger(queueList, dataLogger_ready, debugging=False)
+    allProcesses.append(processDataLogger)
+    allEvents.append(dataLogger_ready)
     # ------ New component initialize ends here ------#
 
     # ===================================== START PROCESSES ==================================
